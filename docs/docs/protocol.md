@@ -19,6 +19,7 @@ Protocol **v1**: `schema` is `1`, specification revision 2. This page summarises
 | `shards` | Files holding more games. At least one of `games` and `shards` is required; the games are `games` then each shard in order. |
 | `description` | Optional, at most 280 characters. |
 | `homepage` | Optional https url. |
+| `autofill` | Optional boolean. `false` asks a consumer not to fill the meta you leave empty from a bulk copy of an outside database (looked up by a `work` key, such as `delfruit`). Advisory. |
 | `icon` | Optional. An https url, relative allowed, of a small square image that stands for the repository, or the image itself as a base64 `data:image/png`, `data:image/jpeg` or `data:image/webp` url of at most 16384 characters. Advisory. |
 
 ## Game
@@ -50,7 +51,8 @@ The `icon` on the repository itself is the repo icon, a real field.
 ### `meta`
 
 All advisory: `author` (at most 120 characters), `description` (2000), `tags` (up to 20 of at most 40), `cover` (url),
-`screenshots` (up to 20 urls) and `links` (up to 20 of `{ "name": string, "url": url }`). A malformed `meta` field is dropped and the game stays.
+`screenshots` (up to 20 urls), `links` (up to 20 of `{ "name": string, "url": url }`), `rating` (a number from 0 to 10) and
+`difficulty` (a number from 0 to 100). A malformed `meta` field is dropped and the game stays.
 
 ## Version
 

@@ -57,6 +57,19 @@ test("relative urls resolve against repo.json", () => {
   assert.equal(repo.games[0].versions[0].file.url, "https://example.com/games/g.zip");
 });
 
+test("meta rating and difficulty, and the repo's autofill, are kept when in range and dropped otherwise", () => {
+  const g = (id: string, meta: object) => ({ id, title: id, meta, versions: [{ version: "1", file: { url: "g.zip", sha256: S, size: 1 } }] });
+  const { repo, warnings } = parseRepo(
+    { schema: 1, name: "n", updated: "2026-01-01", autofill: false, games: [g("a", { rating: 8.5, difficulty: 0 }), g("b", { rating: 11, difficulty: "hard" })] },
+    base,
+  );
+  assert.equal(repo.autofill, false);
+  assert.deepEqual(repo.games[0].meta, { rating: 8.5, difficulty: 0 });
+  assert.equal(repo.games[1].meta, undefined);
+  assert.deepEqual(warnings.map((w) => w.path), ["games[1].meta.rating", "games[1].meta.difficulty"]);
+  assert.deepEqual(parseRepo({ schema: 1, name: "n", updated: "2026-01-01", autofill: "no", games: [] }, base).warnings.map((w) => w.path), ["autofill"]);
+});
+
 test("verifyArchive detects a mismatch", async () => {
   const bytes = new TextEncoder().encode("hello");
   const file = { sha256: sha("hello"), size: 5 };

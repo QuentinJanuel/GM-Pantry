@@ -34,6 +34,10 @@ export interface Meta {
   cover?: string;
   screenshots?: string[];
   links?: { name: string; url: string }[];
+  /** 0-10, the publisher's rating of the game. */
+  rating?: number;
+  /** 0-100, how hard the publisher rates the game. */
+  difficulty?: number;
 }
 
 export interface Game {
@@ -63,6 +67,8 @@ export interface Repo {
   homepage?: string;
   /** A small square image (https url, relative ok) that stands for the repository. Advisory. */
   icon?: string;
+  /** false: the publisher asks consumers not to fill the meta it leaves empty from a bulk copy of an outside database (looked up by a `work` key). Advisory. */
+  autofill?: boolean;
   updated: string;
   /** Inline games; with `shards`, these come first. */
   games: Game[];

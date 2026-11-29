@@ -99,6 +99,8 @@ export function parseRepo(json: unknown, baseUrl: string): { repo: Repo; warning
     if (icon !== undefined && isSecureUrl(icon)) repo.icon = icon;
     else warn("icon", "dropped: not an https url");
   } else if (json.icon !== undefined) warn("icon", "dropped: not an https url");
+  if (typeof json.autofill === "boolean") repo.autofill = json.autofill;
+  else if (json.autofill !== undefined) warn("autofill", "dropped: not a boolean");
 
   repo.games = parseGames(json.games ?? [], baseUrl, new Set(), warn);
   if (json.shards) {
@@ -254,6 +256,11 @@ function parseMeta(m: unknown, path: string, baseUrl: string, warn: (p: string, 
       return name && href ? [{ name, url: href }] : [];
     }).slice(0, LIMITS.links);
     if (links.length) meta.links = links;
+  }
+  for (const [key, max] of [["rating", 10], ["difficulty", 100]] as const) {
+    const v = m[key];
+    if (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max) meta[key] = v;
+    else if (v !== undefined) warn(`${path}.${key}`, `dropped: not a number from 0 to ${max}`);
   }
   return Object.keys(meta).length ? meta : undefined;
 }
